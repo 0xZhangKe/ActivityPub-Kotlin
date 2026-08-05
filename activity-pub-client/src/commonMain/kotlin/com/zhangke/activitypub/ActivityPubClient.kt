@@ -20,12 +20,8 @@ import de.jensklingenberg.ktorfit.Ktorfit
 import de.jensklingenberg.ktorfit.converter.ResponseConverterFactory
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.plugins.DefaultRequest
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.request.header
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -63,9 +59,14 @@ class ActivityPubClient(
             install(AuthorizationPlugin) {
                 tokenProvider = this@ActivityPubClient.tokenProvider
             }
-            install(DefaultRequest) {
-                header(HttpHeaders.ContentType, ContentType.Application.Json)
-            }
+            // NOTE: do not install DefaultRequest with a JSON content-type here.
+            // Setting `Content-Type: application/json` on every request makes
+            // bodyless POSTs (follow, unfollow, favourite, ...) go out with a
+            // JSON content type and an empty body, which strict servers like
+            // GoToSocial reject (`400 Bad Request: EOF`). Mastodon tolerates
+            // it, which is why this only shows up on non-Mastodon instances.
+            // ContentNegotiation sets the content-type for requests that
+            // actually carry a @Body; form/multipart bodies set their own.
             HttpResponseValidator {
                 validateResponse { response ->
                     if (!response.status.isSuccess()) {

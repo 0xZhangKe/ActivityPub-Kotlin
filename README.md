@@ -24,3 +24,9 @@ Support Kotlin Multiplatform.
 ```kts
 implementation("io.github.0xzhangke:activity-pub-client:1.0.0")
 ```
+
+## Publish
+
+```
+./gradlew publishAllPublicationsToMavenCentralRepository
+```

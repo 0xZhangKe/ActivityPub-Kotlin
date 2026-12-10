@@ -68,7 +68,7 @@ object ProjectVersion {
     private const val MAJOR = "1"
 
     // functionality in a backwards compatible manner
-    private const val MINOR = "0"
+    private const val MINOR = "1"
 
     // backwards compatible bug fixes
     private const val PATH = "0"

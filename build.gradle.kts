@@ -1,4 +1,5 @@
 import com.vanniktech.maven.publish.SonatypeHost
+import org.gradle.plugins.signing.SigningExtension
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
@@ -49,6 +50,10 @@ allprojects {
                     developerConnection.set("scm:git:git://github.com:0xZhangKe/ActivityPub-Kotlin.git")
                 }
             }
+        }
+        // Sign with the local gpg command, using the `signing.gnupg.*` Gradle properties.
+        extensions.configure<SigningExtension>("signing") {
+            useGpgCmd()
         }
     }
 

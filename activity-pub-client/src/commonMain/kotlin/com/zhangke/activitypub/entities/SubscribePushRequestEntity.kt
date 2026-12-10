@@ -12,6 +12,7 @@ data class SubscribePushRequestEntity(
     data class Subscription(
         val endpoint: String,
         val keys: Keys,
+        val standard: Boolean? = null,
     ) {
 
         @Serializable

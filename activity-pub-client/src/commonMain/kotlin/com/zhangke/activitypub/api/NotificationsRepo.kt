@@ -1,9 +1,13 @@
 package com.zhangke.activitypub.api
 
 import com.zhangke.activitypub.ActivityPubClient
+import com.zhangke.activitypub.entities.ActivityPubNotificationPolicyEntity
 import com.zhangke.activitypub.entities.ActivityPubNotificationUnreadCountEntity
 import com.zhangke.activitypub.entities.ActivityPubNotificationsEntity
+import de.jensklingenberg.ktorfit.http.Field
+import de.jensklingenberg.ktorfit.http.FormUrlEncoded
 import de.jensklingenberg.ktorfit.http.GET
+import de.jensklingenberg.ktorfit.http.PATCH
 import de.jensklingenberg.ktorfit.http.Query
 
 internal interface NotificationsApi {
@@ -25,13 +29,26 @@ internal interface NotificationsApi {
         @Query("exclude_types[]") excludeTypes: List<String>?,
     ): List<ActivityPubNotificationsEntity>
 
-    @GET("/api/v1/notifications/unread_count")
+    @GET("api/v1/notifications/unread_count")
     suspend fun getUnreadNotificationCount(
         @Query("limit") limit: Int?,
         @Query("account_id") accountId: String?,
         @Query("types[]") types: List<String>?,
         @Query("exclude_types[]") excludeTypes: List<String>?,
     ): ActivityPubNotificationUnreadCountEntity
+
+    @GET("api/v2/notifications/policy")
+    suspend fun getNotificationPolicy(): ActivityPubNotificationPolicyEntity
+
+    @FormUrlEncoded
+    @PATCH("api/v2/notifications/policy")
+    suspend fun updateNotificationPolicy(
+        @Field("for_not_following") forNotFollowing: String?,
+        @Field("for_not_followers") forNotFollowers: String?,
+        @Field("for_new_accounts") forNewAccounts: String?,
+        @Field("for_private_mentions") forPrivateMentions: String?,
+        @Field("for_limited_accounts") forLimitedAccounts: String?,
+    ): ActivityPubNotificationPolicyEntity
 }
 
 class NotificationsRepo(client: ActivityPubClient) {
@@ -72,6 +89,31 @@ class NotificationsRepo(client: ActivityPubClient) {
                 accountId = accountId,
                 types = types,
                 excludeTypes = excludeTypes,
+            )
+        }
+    }
+
+    suspend fun getNotificationPolicy(): Result<ActivityPubNotificationPolicyEntity> {
+        return runCatching { api.getNotificationPolicy() }
+    }
+
+    /**
+     * Each value is one of `accept`, `filter` or `drop`. Null values are left unchanged.
+     */
+    suspend fun updateNotificationPolicy(
+        forNotFollowing: String? = null,
+        forNotFollowers: String? = null,
+        forNewAccounts: String? = null,
+        forPrivateMentions: String? = null,
+        forLimitedAccounts: String? = null,
+    ): Result<ActivityPubNotificationPolicyEntity> {
+        return runCatching {
+            api.updateNotificationPolicy(
+                forNotFollowing = forNotFollowing,
+                forNotFollowers = forNotFollowers,
+                forNewAccounts = forNewAccounts,
+                forPrivateMentions = forPrivateMentions,
+                forLimitedAccounts = forLimitedAccounts,
             )
         }
     }

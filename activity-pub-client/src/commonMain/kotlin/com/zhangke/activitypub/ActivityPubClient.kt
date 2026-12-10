@@ -36,10 +36,15 @@ import kotlinx.serialization.json.Json
 class ActivityPubClient(
     val baseUrl: String,
     private val engine: HttpClientEngine,
-    val json: Json,
+    json: Json,
     private val tokenProvider: suspend () -> ActivityPubTokenEntity?,
     onAuthorizeFailed: () -> Unit,
 ) {
+
+    val json = Json(json) {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     internal val httpClient: HttpClient by lazy {
         createHttpClient()

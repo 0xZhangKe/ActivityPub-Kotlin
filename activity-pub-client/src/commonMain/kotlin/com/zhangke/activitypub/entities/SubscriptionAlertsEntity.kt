@@ -14,4 +14,11 @@ class SubscriptionAlertsEntity(
     val favourite: Boolean = false,
     val poll: Boolean = false,
     val update: Boolean = false,
+    val quote: Boolean = false,
+    @SerialName("quoted_update")
+    val quotedUpdate: Boolean = false,
+    @SerialName("admin.sign_up")
+    val adminSignUp: Boolean = false,
+    @SerialName("admin.report")
+    val adminReport: Boolean = false,
 )

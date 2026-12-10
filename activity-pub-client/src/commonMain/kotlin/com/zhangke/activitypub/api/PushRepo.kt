@@ -12,9 +12,9 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 
 class PushRepo(private val client: ActivityPubClient) {
 
@@ -45,36 +45,41 @@ class PushRepo(private val client: ActivityPubClient) {
         poll: Boolean? = null,
         update: Boolean? = null,
         policy: String? = null,
+        quote: Boolean? = null,
+        quotedUpdate: Boolean? = null,
+        adminSignUp: Boolean? = null,
+        adminReport: Boolean? = null,
     ): Result<WebPushSubscriptionEntity> {
         return runCatching {
+            // The server replaces the whole `data` on update, so unspecified (null)
+            // values must be carried over from the current subscription.
+            val current = client.httpClient.get(subscriptionUrl).body<WebPushSubscriptionEntity>()
+            val currentAlerts = current.alerts
             client.httpClient.put(subscriptionUrl) {
                 contentType(ContentType.Application.Json)
-                val jsonBody = buildJsonObject {
-                    val data = buildJsonObject {
-                        val alert = buildJsonObject {
-                            putIfNotNull("mention", mention)
-                            putIfNotNull("status", status)
-                            putIfNotNull("reblog", reblog)
-                            putIfNotNull("follow", follow)
-                            putIfNotNull("follow_request", followRequest)
-                            putIfNotNull("favourite", favourite)
-                            putIfNotNull("poll", poll)
-                            putIfNotNull("update", update)
+                setBody(
+                    buildJsonObject {
+                        putJsonObject("data") {
+                            putJsonObject("alerts") {
+                                put("mention", mention ?: currentAlerts.mention)
+                                put("quote", quote ?: currentAlerts.quote)
+                                put("status", status ?: currentAlerts.status)
+                                put("reblog", reblog ?: currentAlerts.reblog)
+                                put("follow", follow ?: currentAlerts.follow)
+                                put("follow_request", followRequest ?: currentAlerts.followRequest)
+                                put("favourite", favourite ?: currentAlerts.favourite)
+                                put("poll", poll ?: currentAlerts.poll)
+                                put("update", update ?: currentAlerts.update)
+                                put("quoted_update", quotedUpdate ?: currentAlerts.quotedUpdate)
+                                put("admin.sign_up", adminSignUp ?: currentAlerts.adminSignUp)
+                                put("admin.report", adminReport ?: currentAlerts.adminReport)
+                            }
+                            put("policy", policy ?: current.policy)
                         }
-                        put("alert", alert)
                     }
-                    put("data", data)
-                    if (policy != null) {
-                        put("policy", policy)
-                    }
-                }
-                setBody(jsonBody)
+                )
             }.body()
         }
-    }
-
-    private fun JsonObjectBuilder.putIfNotNull(key: String, value: Boolean?) {
-        if (value != null) put(key, value)
     }
 
     suspend fun removeSubscription(): Result<JsonObject> {

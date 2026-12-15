@@ -37,5 +37,33 @@ data class ActivityPubAccountEntity(
     val lastStatusAt: String = "",
     val fields: List<ActivityPubField> = emptyList(),
     val emojis: List<ActivityPubCustomEmojiEntity> = emptyList(),
-    val source: ActivityPubCredentialAccountEntity? = null,
+    val source: ActivityPubAccountSourceEntity? = null,
+    val role: ActivityPubRoleEntity? = null,
+    val roles: List<ActivityPubAccountRoleEntity>? = null,
+    val uri: String? = null,
+    @SerialName("avatar_description")
+    val avatarDescription: String? = null,
+    @SerialName("header_description")
+    val headerDescription: String? = null,
+    val indexable: Boolean? = null,
+    val noindex: Boolean? = null,
+    val moved: ActivityPubAccountEntity? = null,
+    val memorial: Boolean = false,
+    val suspended: Boolean = false,
+    val limited: Boolean = false,
+    @SerialName("hide_collections")
+    val hideCollections: Boolean? = null,
+    @SerialName("show_media")
+    val showMedia: Boolean? = null,
+    @SerialName("show_media_replies")
+    val showMediaReplies: Boolean? = null,
+    @SerialName("show_featured")
+    val showFeatured: Boolean? = null,
+    @SerialName("feature_approval")
+    val featureApproval: ActivityPubFeatureApprovalEntity? = null,
+    @SerialName("invalid_handle")
+    val invalidHandle: Boolean = false,
+    val state: ActivityPubAccountStateEntity? = null,
+    @SerialName("mute_expires_at")
+    val muteExpiresAt: String? = null,
 )
